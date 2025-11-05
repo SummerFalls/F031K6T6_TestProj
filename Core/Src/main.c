@@ -1,0 +1,283 @@
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file           : main.c
+  * @brief          : Main program body
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2025 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+/* Includes ------------------------------------------------------------------*/
+#include "main.h"
+#include "adc.h"
+#include "dma.h"
+#include "usart.h"
+#include "gpio.h"
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
+
+/* USER CODE END Includes */
+
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+typedef struct Vectors_t {
+    uint32_t begin;
+    uint32_t end;
+    uint32_t size;
+} tVectors;
+
+typedef struct HSS_ValueTypeTest_t {
+    uint64_t u64;
+    int64_t i64;
+
+    uint32_t u32;
+    int32_t i32;
+
+    uint16_t u16;
+    int16_t i16;
+
+    uint8_t u8;
+    int8_t i8;
+
+    float flt;
+    double dbl;
+} tHSS_ValueTypeTest;
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+#define __SOFTWARE_VERSION__    ("1.0.0")
+#define __PRODUCT_MODEL__       ("F031K6T6")
+
+#define APP_COMPILE_INFO_CNT    4
+#define COMPILE_INFO_STR_SIZE   16
+
+#define NUMBER_OF_ADC_CHN       11
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
+
+/* USER CODE BEGIN PV */
+extern uint32_t __Vectors;
+extern uint32_t __Vectors_End;
+extern uint32_t __Vectors_Size;
+
+tVectors gVectors;
+tHSS_ValueTypeTest gHSS_ValueTypeTest;
+tTickFlag gTickFlag;
+
+
+const char compileInfo[APP_COMPILE_INFO_CNT][COMPILE_INFO_STR_SIZE] __attribute__((used, section(".ARM.__at_0x08000130"))) = {
+    {__DATE__},
+    {__TIME__},
+    {__SOFTWARE_VERSION__},
+    {__PRODUCT_MODEL__},
+};
+
+__IO uint16_t gAdcSmplData[NUMBER_OF_ADC_CHN];
+
+int8_t sI8VarTest = 0;
+int16_t sI16VarTest = 0;
+int32_t sI32VarTest = 0;
+float sFltVarTest = 0.0f;
+static float staticFltVarTest = 0.0f;
+double sDblVar = 0.0;
+/* USER CODE END PV */
+
+/* Private function prototypes -----------------------------------------------*/
+void SystemClock_Config(void);
+/* USER CODE BEGIN PFP */
+
+/* USER CODE END PFP */
+
+/* Private user code ---------------------------------------------------------*/
+/* USER CODE BEGIN 0 */
+
+/* USER CODE END 0 */
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
+int main(void)
+{
+
+  /* USER CODE BEGIN 1 */
+    gVectors.begin = (uint32_t)&__Vectors;
+    gVectors.end = (uint32_t)&__Vectors_End;
+    gVectors.size = (uint32_t)&__Vectors_Size;
+
+    gHSS_ValueTypeTest.u64 = 0x0FFFFFFFFFFFFFFF;
+    gHSS_ValueTypeTest.i64 = 0xF000000000000000;
+    gHSS_ValueTypeTest.u32 = 0x01FFFFFF;
+    gHSS_ValueTypeTest.i32 = 0xF0000000;
+    gHSS_ValueTypeTest.u16 = 0x1000;
+    gHSS_ValueTypeTest.i16 = 0xF000;
+    gHSS_ValueTypeTest.u8 = 0x99;
+    gHSS_ValueTypeTest.i8 = 0xAA;
+    gHSS_ValueTypeTest.flt = -115.512f;
+    gHSS_ValueTypeTest.dbl = -55555.512f;
+  /* USER CODE END 1 */
+
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
+
+  /* USER CODE BEGIN Init */
+
+  /* USER CODE END Init */
+
+  /* Configure the system clock */
+  SystemClock_Config();
+
+  /* USER CODE BEGIN SysInit */
+
+  /* USER CODE END SysInit */
+
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_DMA_Init();
+  MX_ADC_Init();
+  MX_USART1_UART_Init();
+  /* USER CODE BEGIN 2 */
+    HAL_ADC_Start_DMA(&hadc, (uint32_t *)&gAdcSmplData, NUMBER_OF_ADC_CHN);
+  /* USER CODE END 2 */
+
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+    while (1) {
+        if (gTickFlag.Delay1ms) {
+            gTickFlag.Delay1ms = 0;
+
+            sI8VarTest++;
+            sI16VarTest--;
+            sI32VarTest = sI8VarTest * sI16VarTest;
+            sFltVarTest = sFltVarTest + 0.001f;
+            staticFltVarTest = staticFltVarTest - 0.0001f;
+            sDblVar = sDblVar + 0.01;
+        }
+
+        if (gTickFlag.Delay50ms) {
+            gTickFlag.Delay50ms = 0;
+        }
+
+        if (gTickFlag.Delay200ms) {
+            gTickFlag.Delay200ms = 0;
+
+            // HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+        }
+
+        if (gTickFlag.Delay500ms) {
+            gTickFlag.Delay500ms = 0;
+        }
+
+        if (gTickFlag.Delay1s) {
+            gTickFlag.Delay1s = 0;
+        }
+
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+    }
+
+  /* USER CODE END 3 */
+}
+
+/**
+  * @brief System Clock Configuration
+  * @retval None
+  */
+void SystemClock_Config(void)
+{
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+
+  /** Initializes the RCC Oscillators according to the specified parameters
+  * in the RCC_OscInitTypeDef structure.
+  */
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_HSI14;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.HSI14State = RCC_HSI14_ON;
+  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.HSI14CalibrationValue = 16;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
+  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL12;
+  RCC_OscInitStruct.PLL.PREDIV = RCC_PREDIV_DIV1;
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Initializes the CPU, AHB and APB buses clocks
+  */
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+                              |RCC_CLOCKTYPE_PCLK1;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USART1;
+  PeriphClkInit.Usart1ClockSelection = RCC_USART1CLKSOURCE_PCLK1;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+/* USER CODE BEGIN 4 */
+
+/* USER CODE END 4 */
+
+/**
+  * @brief  This function is executed in case of error occurrence.
+  * @retval None
+  */
+void Error_Handler(void)
+{
+  /* USER CODE BEGIN Error_Handler_Debug */
+    /* User can add his own implementation to report the HAL error return state */
+    __disable_irq();
+
+    while (1) {
+    }
+
+  /* USER CODE END Error_Handler_Debug */
+}
+#ifdef USE_FULL_ASSERT
+/**
+  * @brief  Reports the name of the source file and the source line number
+  *         where the assert_param error has occurred.
+  * @param  file: pointer to the source file name
+  * @param  line: assert_param error line source number
+  * @retval None
+  */
+void assert_failed(uint8_t *file, uint32_t line)
+{
+  /* USER CODE BEGIN 6 */
+    /* User can add his own implementation to report the file name and line number,
+       ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+  /* USER CODE END 6 */
+}
+#endif /* USE_FULL_ASSERT */
