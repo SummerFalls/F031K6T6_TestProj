@@ -65,8 +65,8 @@ typedef struct HSS_ValueTypeTest_t {
 #define NUMBER_OF_ADC_CHN       11
 
 /* Temperature sensor calibration value address */
-#define TEMP110_CAL_ADDR ((uint16_t*) ((uint32_t) 0x1FFFF7C2))
-#define TEMP30_CAL_ADDR ((uint16_t*) ((uint32_t) 0x1FFFF7B8))
+#define TEMP110_CAL_ADDR ((uint16_t *)((uint32_t)0x1FFFF7C2))
+#define TEMP30_CAL_ADDR ((uint16_t *)((uint32_t)0x1FFFF7B8))
 #define VDD_CALIB ((uint16_t) (330))
 #define VDD_APPLI ((uint16_t) (300))
 /* USER CODE END PD */
@@ -96,6 +96,7 @@ const char compileInfo[APP_COMPILE_INFO_CNT][COMPILE_INFO_STR_SIZE] __attribute_
 };
 
 __IO uint16_t gAdcSmplData[NUMBER_OF_ADC_CHN];
+__IO uint32_t gTEMPSENSORCH9;
 
 float gTEMPSENSOR = 0; /* will contain the temperature in degrees Celsius */
 float gVREFINT = 0;
@@ -180,17 +181,19 @@ int main(void)
             sFltVarTest = sFltVarTest + 0.001f;
             staticFltVarTest = staticFltVarTest - 0.0001f;
             sDblVar = sDblVar + 0.01;
+
+            gTEMPSENSORCH9 = gAdcSmplData[9];
+
+            gTEMPSENSOR = (((int32_t) gAdcSmplData[9] * VDD_APPLI / VDD_CALIB) - (int32_t)(*TEMP30_CAL_ADDR));
+            gTEMPSENSOR = gTEMPSENSOR * (int32_t)(110 - 30);
+            gTEMPSENSOR = gTEMPSENSOR / (int32_t)((*TEMP110_CAL_ADDR) - (*TEMP30_CAL_ADDR));
+            gTEMPSENSOR = gTEMPSENSOR + 30;
+
+            gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
         }
 
         if (gTickFlag.Delay50ms) {
             gTickFlag.Delay50ms = 0;
-
-            gTEMPSENSOR = (((int32_t) gAdcSmplData[9] * VDD_APPLI / VDD_CALIB) - (int32_t) * TEMP30_CAL_ADDR);
-            gTEMPSENSOR = gTEMPSENSOR * (int32_t)(110 - 30);
-            gTEMPSENSOR = gTEMPSENSOR / (int32_t)(*TEMP110_CAL_ADDR - *TEMP30_CAL_ADDR);
-            gTEMPSENSOR = gTEMPSENSOR + 30;
-
-            gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
         }
 
         if (gTickFlag.Delay200ms) {

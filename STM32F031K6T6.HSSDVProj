@@ -1,0 +1,272 @@
+[MiscSettings]
+SymbolFile=D:/Src/Keil/F031K6T6_TestProj/MDK-ARM/F031K6T6_TestProj/F031K6T6_TestProj.axf
+
+[PlotSettings]
+PlotRangeX=60
+PlotLTTB=10000
+
+[xLinkSettings]
+Probe=0
+Chip=2334
+TargetIF=0
+Speed=5000
+SmplRate=1000
+
+[JLinkSettings]
+HostIF=0
+TargetIF=1
+SerialNo=
+Speed=8000
+Endian=0
+sDevice=STM32F103VE
+HSS_Period_us=1000
+sHost=192.168.1.100
+sSettingsFile=NULL
+sScriptFile=
+DebuggerType=0
+IpPort=19020
+
+[TestSettings]
+VarNum=19
+
+[VarInfo0]
+VarName=gAdcSmplData[9]
+VarAlias=温度 TEMPSENSOR (摄氏度)
+Address=0x2000008A
+Formula=(110-30)/(1323-1755)*(%1-1755)+30
+Type=0
+Size=2
+TypeDesc=volatile uint16_t (volatile unsigned short)
+isEnableSmpl=false
+isShowPlot=true
+
+[VarInfo1]
+VarName=gAdcSmplData[10]
+VarAlias=参考电压 VREFINT (V)
+Address=0x2000008C
+Formula=1.23*1524/%1
+Type=0
+Size=2
+TypeDesc=volatile uint16_t (volatile unsigned short)
+isEnableSmpl=true
+isShowPlot=false
+
+[VarInfo2]
+VarName=sI8VarTest
+VarAlias=sI8VarTest
+Address=0x20000204
+Formula=%1
+Type=1
+Size=1
+TypeDesc=int8_t (signed char)
+isEnableSmpl=false
+isShowPlot=false
+
+[VarInfo3]
+VarName=uwTick
+VarAlias=uwTick
+Address=0x2000020C
+Formula=%1
+Type=0
+Size=4
+TypeDesc=volatile uint32_t (volatile unsigned int)
+isEnableSmpl=false
+isShowPlot=false
+
+[VarInfo4]
+VarName=Time1sCnt
+VarAlias=Time1sCnt
+Address=0x20000070
+Formula=%1
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+isEnableSmpl=false
+isShowPlot=false
+
+[VarInfo5]
+VarName=Time500msCnt
+VarAlias=Time500msCnt
+Address=0x20000074
+Formula=Math.sqrt(%1) - 5
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+isEnableSmpl=false
+isShowPlot=true
+
+[VarInfo6]
+VarName=Time200msCnt
+VarAlias=Time200msCnt
+Address=0x20000072
+Formula=Math.sin(%1)
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+isEnableSmpl=false
+isShowPlot=false
+
+[VarInfo7]
+VarName=Time50msCnt
+VarAlias=Time50msCnt
+Address=0x20000076
+Formula=%1
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+isEnableSmpl=false
+isShowPlot=false
+
+[VarInfo8]
+VarName=staticFltVarTest
+VarAlias=staticFltVarTest
+Address=0x20000208
+Formula=%1 * Math.random() / 10 + 40
+TypeDesc=float (float)
+Type=4
+Size=4
+isEnableSmpl=false
+isShowPlot=true
+
+[VarInfo9]
+VarName=sFltVarTest
+VarAlias=sFltVarTest
+Address=0x200001F8
+Formula=Math.sin(%1) * 30 + 20
+TypeDesc=float (float)
+Type=4
+Size=4
+isEnableSmpl=false
+isShowPlot=true
+
+[VarInfo10]
+VarName=sI32VarTest
+VarAlias=sI32VarTest
+Address=0x20000200
+Formula=%1 * Math.random()
+TypeDesc=int32_t (int)
+Type=3
+Size=4
+isEnableSmpl=true
+isShowPlot=false
+
+[VarInfo11]
+isEnableSmpl=false
+isShowPlot=false
+VarName=sI16VarTest
+VarAlias=sI16VarTest
+Address=0x200001FC
+Formula=%1
+TypeDesc=int16_t (short)
+Type=2
+Size=2
+
+[VarInfo12]
+isEnableSmpl=false
+isShowPlot=false
+VarName=sI8VarTest
+VarAlias=sI8VarTest
+Address=0x20000204
+Formula=%1
+TypeDesc=int8_t (signed char)
+Type=1
+Size=1
+
+[VarInfo13]
+isEnableSmpl=false
+isShowPlot=true
+VarName=Time1sCnt
+VarAlias=Time1sCnt
+Address=0x20000070
+Formula=Math.log2(%1)
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+
+[VarInfo14]
+isEnableSmpl=false
+isShowPlot=true
+VarName=staticFltVarTest
+VarAlias=staticFltVarTest2
+Address=0x20000208
+Formula=Math.sin(%1) * 30 + 20
+TypeDesc=float (float)
+Type=4
+Size=4
+
+[VarInfo15]
+isEnableSmpl=false
+isShowPlot=true
+VarName=Time1sCnt
+VarAlias=Time1sCnt
+Address=0x20000070
+Formula=Math.log2(%1)
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+
+[VarInfo16]
+isEnableSmpl=true
+isShowPlot=true
+VarName=gTEMPSENSOR
+VarAlias=gTEMPSENSOR
+Address=0x200000C0
+Formula=%1
+TypeDesc=float (float)
+Type=4
+Size=4
+
+[VarInfo17]
+isEnableSmpl=true
+isShowPlot=false
+VarName=gVREFINT
+VarAlias=gVREFINT
+Address=0x200000D0
+Formula=%1
+TypeDesc=float (float)
+Type=4
+Size=4
+
+[VarInfo18]
+isEnableSmpl=true
+isShowPlot=true
+VarName=gTEMPSENSORCH9
+VarAlias=温度 TEMPSENSOR (摄氏度)
+Address=0x200000C4
+Formula=(110-30)/(1323-1755)*(%1-1755)+30
+TypeDesc=volatile uint32_t (volatile unsigned int)
+Type=0
+Size=4
+
+[VarInfo19]
+isEnableSmpl=false
+isShowPlot=true
+VarName=gHSS_ValueTypeTest.flt
+VarAlias=gHSS_ValueTypeTest.flt
+Address=0x200000B0
+Formula=%1
+TypeDesc=float (float)
+Type=4
+Size=4
+
+[VarInfo20]
+isEnableSmpl=false
+isShowPlot=true
+VarName=Time1sCnt
+VarAlias=Time1sCnt
+Address=0x20000070
+Formula=Math.log2(%1)
+TypeDesc=uint16_t (unsigned short)
+Type=0
+Size=2
+
+[VarInfo21]
+isEnableSmpl=true
+isShowPlot=true
+VarName=staticFltVarTest
+VarAlias=staticFltVarTest2
+Address=0x20000200
+Formula=Math.sin(%1) * 30 + 20
+TypeDesc=float (float)
+Type=4
+Size=4
