@@ -43,11 +43,11 @@ typedef struct HSS_ValueTypeTest_t {
     uint32_t u32;
     int32_t i32;
 
-    uint16_t u16;
-    int16_t i16;
+    uint16_t u16[2];
+    int16_t i16[2];
 
-    uint8_t u8;
-    int8_t i8;
+    uint8_t u8[4];
+    int8_t i8[4];
 
     float flt;
     double dbl;
@@ -132,16 +132,16 @@ int main(void)
     gVectors.end = (uint32_t)&__Vectors_End;
     gVectors.size = (uint32_t)&__Vectors_Size;
 
-    gHSS_ValueTypeTest.u64 = 0x0FFFFFFFFFFFFFFF;
-    gHSS_ValueTypeTest.i64 = 0xF000000000000000;
-    gHSS_ValueTypeTest.u32 = 0x01FFFFFF;
-    gHSS_ValueTypeTest.i32 = 0xF0000000;
-    gHSS_ValueTypeTest.u16 = 0x1000;
-    gHSS_ValueTypeTest.i16 = 0xF000;
-    gHSS_ValueTypeTest.u8 = 0x99;
-    gHSS_ValueTypeTest.i8 = 0xAA;
-    gHSS_ValueTypeTest.flt = -115.512f;
-    gHSS_ValueTypeTest.dbl = -55555.512f;
+    gHSS_ValueTypeTest.u64 = 12345678987;
+    gHSS_ValueTypeTest.i64 = -12345678987;
+    gHSS_ValueTypeTest.u32 = 1234567898;
+    gHSS_ValueTypeTest.i32 = -1234567898;
+    gHSS_ValueTypeTest.u16[0] = 4321;
+    gHSS_ValueTypeTest.i16[0] = -4321;
+    gHSS_ValueTypeTest.u8[0] = 123;
+    gHSS_ValueTypeTest.i8[0] = -123;
+    gHSS_ValueTypeTest.flt = -789.123;
+    gHSS_ValueTypeTest.dbl = -123.789;
     /* USER CODE END 1 */
 
     /* MCU Configuration--------------------------------------------------------*/
@@ -198,12 +198,12 @@ int main(void)
 
         if (gTickFlag.Delay200ms) {
             gTickFlag.Delay200ms = 0;
-
-            // HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
         }
 
         if (gTickFlag.Delay500ms) {
             gTickFlag.Delay500ms = 0;
+
+            HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
         }
 
         if (gTickFlag.Delay1s) {
