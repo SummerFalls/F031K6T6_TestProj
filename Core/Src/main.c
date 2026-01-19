@@ -81,7 +81,7 @@ typedef struct HSS_ValueTypeTest_t
 #define SINUS_SAMPLE_DATA  100 // Number of Sinus samples per 90
 #define SINUS_SCALE      12000 // SIN_MAX = sin(90) = 1 * SINUS_SCALE (PI/2*SINUS_SCALE)
 
-//#define RTT_JSCOPE_TIMESTAMP_USED
+#define RTT_JSCOPE_TIMESTAMP_USED
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -123,7 +123,7 @@ static float staticFltVarTest = 0.0f;
 double sDblVar = 0.0;
 
 
-char JS_RTT_UpBuffer[1024];    // J-Scope RTT Buffer
+char JS_RTT_UpBuffer[1300];    // J-Scope RTT Buffer
 int  JS_RTT_Channel = 1;       // J-Scope RTT Channel
 
 /* Static sinus lookup table */
@@ -132,7 +132,7 @@ static unsigned _SinAShift;
 static unsigned _SinBShift;
 static unsigned _SinCShift;
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-static int _Timestamp;
+static unsigned int _Timestamp;
 #endif
 
 int Sine1;                     // Sine wave 1
@@ -219,7 +219,7 @@ void SineLUT(void)
 #pragma pack(pop)
     static unsigned XCnt;
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-    _Timestamp++;
+    _Timestamp += 1;
 #endif
     Sine1 = _GetSinVal((XCnt + _SinAShift) % (4 * SINUS_SAMPLE_DATA));
     Sine2 = _GetSinVal((XCnt + _SinBShift) % (4 * SINUS_SAMPLE_DATA));
@@ -290,6 +290,8 @@ int main(void)
     /* USER CODE BEGIN WHILE */
     while (1)
     {
+        SineLUT();
+
         if (gTickFlag.Delay1ms)
         {
             gTickFlag.Delay1ms = 0;
@@ -305,7 +307,7 @@ int main(void)
             gTEMPSENSOR = gTEMPSENSOR / (int32_t)((*TEMP110_CAL_ADDR) - (*TEMP30_CAL_ADDR));
             gTEMPSENSOR = gTEMPSENSOR + 30;
             gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
-            SineLUT();
+//            SineLUT();
         }
 
         if (gTickFlag.Delay50ms)
