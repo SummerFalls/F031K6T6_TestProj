@@ -219,7 +219,7 @@ void SineLUT(void)
 #pragma pack(pop)
     static unsigned XCnt;
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-    _Timestamp += 1;
+    _Timestamp += 1000;
 #endif
     Sine1 = _GetSinVal((XCnt + _SinAShift) % (4 * SINUS_SAMPLE_DATA));
     Sine2 = _GetSinVal((XCnt + _SinBShift) % (4 * SINUS_SAMPLE_DATA));
@@ -290,7 +290,7 @@ int main(void)
     /* USER CODE BEGIN WHILE */
     while (1)
     {
-        SineLUT();
+//        SineLUT();
 
         if (gTickFlag.Delay1ms)
         {
@@ -307,7 +307,7 @@ int main(void)
             gTEMPSENSOR = gTEMPSENSOR / (int32_t)((*TEMP110_CAL_ADDR) - (*TEMP30_CAL_ADDR));
             gTEMPSENSOR = gTEMPSENSOR + 30;
             gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
-//            SineLUT();
+            SineLUT();
         }
 
         if (gTickFlag.Delay50ms)
