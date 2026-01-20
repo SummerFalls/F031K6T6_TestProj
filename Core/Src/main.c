@@ -81,7 +81,7 @@ typedef struct HSS_ValueTypeTest_t
 #define SINUS_SAMPLE_DATA  100 // Number of Sinus samples per 90
 #define SINUS_SCALE      12000 // SIN_MAX = sin(90) = 1 * SINUS_SCALE (PI/2*SINUS_SCALE)
 
-#define RTT_JSCOPE_TIMESTAMP_USED
+//#define RTT_JSCOPE_TIMESTAMP_USED // 是否使用芯片端的时间戳
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -290,7 +290,7 @@ int main(void)
     /* USER CODE BEGIN WHILE */
     while (1)
     {
-//        SineLUT();
+        //SineLUT();
 
         if (gTickFlag.Delay1ms)
         {
