@@ -81,7 +81,7 @@ typedef struct HSS_ValueTypeTest_t
 #define SINUS_SAMPLE_DATA  100 // Number of Sinus samples per 90
 #define SINUS_SCALE      12000 // SIN_MAX = sin(90) = 1 * SINUS_SCALE (PI/2*SINUS_SCALE)
 
-//#define RTT_JSCOPE_TIMESTAMP_USED // 是否使用芯片端的时间戳
+#define RTT_JSCOPE_TIMESTAMP_USED // 是否使用芯片端的时间戳
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -127,17 +127,17 @@ char JS_RTT_UpBuffer[1300];    // J-Scope RTT Buffer
 int  JS_RTT_Channel = 1;       // J-Scope RTT Channel
 
 /* Static sinus lookup table */
-static unsigned _aSin[SINUS_SAMPLE_DATA];
-static unsigned _SinAShift;
-static unsigned _SinBShift;
-static unsigned _SinCShift;
+static int32_t _aSin[SINUS_SAMPLE_DATA];
+static uint32_t _SinAShift;
+static uint32_t _SinBShift;
+static uint32_t _SinCShift;
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-static unsigned int _Timestamp;
+static uint32_t _Timestamp;
 #endif
 
-int Sine1;                     // Sine wave 1
-int Sine2;                     // Sine wave 2
-int Sine3;                     // Sine wave 3
+int32_t Sine1; // Sine wave 1
+int32_t Sine2; // Sine wave 2
+int32_t Sine3; // Sine wave 3
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -158,7 +158,7 @@ void SystemClock_Config(void);
 */
 static void _CalcSinusData(void)
 {
-    unsigned i;
+    uint32_t i;
 
     for (i = 0; i < SINUS_SAMPLE_DATA; i++)
     {
@@ -180,7 +180,7 @@ static void _CalcSinusData(void)
 *  Parameter
 *    XVal - 0 <= XVal < (4 * SINUS_SAMPLE_DATA)
 */
-int _GetSinVal(unsigned XVal)
+int32_t _GetSinVal(uint32_t XVal)
 {
     switch (XVal / SINUS_SAMPLE_DATA)
     {
@@ -204,34 +204,48 @@ int _GetSinVal(unsigned XVal)
 void SineLUT(void)
 {
     //
-    // RTT block structure
+    // RTT 数据块结构体
     //
-#pragma pack(push, 1)
+#pragma pack(push, 1) // 结构体必须保持 1 字节对齐
     struct
     {
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-        unsigned int Timestamp;
+        uint32_t Timestamp; // 如时间戳由 MCU 提供，则该时间戳必须以微秒 us 为单位
 #endif
-        signed int Sine1;
-        signed int Sine2;
-        signed int Sine3;
+        uint8_t u8;
+        float gTEMPSENSOR;
+        int8_t i8;
+        uint16_t u16;
+        float gVREFINT;
+        float flt;
+        uint8_t boolean;
+
+        int32_t Sine1;
+        int32_t Sine2;
+        int32_t Sine3;
     } acValBuffer;
 #pragma pack(pop)
-    static unsigned XCnt;
+
+    static uint32_t XCnt;
+
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
     _Timestamp += 1000;
 #endif
+
     Sine1 = _GetSinVal((XCnt + _SinAShift) % (4 * SINUS_SAMPLE_DATA));
     Sine2 = _GetSinVal((XCnt + _SinBShift) % (4 * SINUS_SAMPLE_DATA));
     Sine3 = _GetSinVal((XCnt + _SinCShift) % (4 * SINUS_SAMPLE_DATA));
-    //
-    // Send over RTT channel
-    // For the example we use a "fake" timestamp which is simply a counting variable.
-    // This timestamp will be interpreted as [us] by J-Scope.
-    //
+
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
     acValBuffer.Timestamp = _Timestamp;
 #endif
+    acValBuffer.u8 = sI8VarTest;
+    acValBuffer.gTEMPSENSOR = gTEMPSENSOR;
+    acValBuffer.i8 = sI8VarTest;
+    acValBuffer.u16 = sI16VarTest;
+    acValBuffer.gVREFINT = gVREFINT;
+    acValBuffer.flt = sFltVarTest;
+    acValBuffer.boolean = !acValBuffer.boolean;
     acValBuffer.Sine1 = Sine1;
     acValBuffer.Sine2 = Sine2;
     acValBuffer.Sine3 = Sine3;
@@ -279,9 +293,9 @@ int main(void)
     HAL_ADC_Start_DMA(&hadc, (uint32_t *)&gAdcSmplData, NUMBER_OF_ADC_CHN);
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
     _Timestamp = 0;
-    SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_T4I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
+    SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_T4U1F4I1U2F4F4B1I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 #else
-    SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
+    SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_U1F4I1U2F4F4B1I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 #endif
     _CalcSinusData(); // Init sinus lookup table
     /* USER CODE END 2 */
