@@ -1,0 +1,36 @@
+{
+    "files.associations": {
+        "*.ld": "arm",
+        "*.sct": "cortex-debug.disassembly",
+        "*.qss": "css",
+        "*.jdebug": "c",
+        "*.HSSDVProj": "ini",
+        "*.config": "ini",
+        "*.c": "c",
+        "*.h": "c",
+        "*.s": "arm",
+        "cstdlib": "c"
+    },
+    "git-graph.fileEncoding": "GB2312",
+    "[c]": {
+        "editor.wordBasedSuggestions": "matchingDocuments",
+        "editor.suggest.insertMode": "replace",
+        "editor.semanticHighlighting.enabled": true,
+        "files.encoding": "gb2312",
+    },
+    "[arm]": {
+        "files.encoding": "gb2312",
+    },
+    "[markdown]": {
+        "editor.wordWrap": "on",
+        "editor.quickSuggestions": {
+            "other": "on",
+            "comments": "off",
+            "strings": "off"
+        },
+        "files.encoding": "utf8"
+    },
+    "commentTranslate.targetLanguage": "zh-CN",
+    "commentTranslate.source": "Bing",
+    "todo-tree.tree.disableCompactFolders": false
+}

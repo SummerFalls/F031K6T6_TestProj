@@ -1,0 +1,23 @@
+{
+    "configurations": [
+        {
+            "name": "STM32F031K6",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "C:/Keil_v5/ARM/ARMCLANG/include",
+                "${env:USERPROFILE}/AppData/Local/Arm/Packs/ARM/CMSIS/5.8.0/CMSIS/Core/Include"
+            ],
+            "defines": [
+                "__UVISION_VERSION=\"538\"",
+                "_RTE_",
+                "USE_HAL_DRIVER",
+                "STM32F031x6"
+            ],
+            "compilerPath": "C:/Keil_v5/ARM/ARMCLANG/bin/armclang.exe",
+            "intelliSenseMode": "clang-arm",
+            "cStandard": "c99",
+            "cppStandard": "c++03"
+        }
+    ],
+    "version": 4
+}

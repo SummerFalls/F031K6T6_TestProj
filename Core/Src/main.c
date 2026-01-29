@@ -101,7 +101,7 @@ tHSS_ValueTypeTest gHSS_ValueTypeTest;
 tTickFlag gTickFlag;
 
 
-const char compileInfo[APP_COMPILE_INFO_CNT][COMPILE_INFO_STR_SIZE] __attribute__((used, section(".ARM.__at_0x08000130"))) =
+const char compileInfo[APP_COMPILE_INFO_CNT][COMPILE_INFO_STR_SIZE] __attribute__((used, section(".ARM.__at_0x080000B0"))) =
 {
     {__DATE__},
     {__TIME__},
