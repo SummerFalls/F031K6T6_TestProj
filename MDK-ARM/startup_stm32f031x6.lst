@@ -349,10 +349,9 @@ ARM Macro Assembler    Page 6
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M0 --apcs=interw
 ork --depend=f031k6t6_testproj\startup_stm32f031x6.d -of031k6t6_testproj\startu
 p_stm32f031x6.o -I.\RTE\_F031K6T6_TestProj -ID:\Arm\Packs\ARM\CMSIS\5.9.0\CMSIS
-\Core\Include -ID:\Arm\Packs\Keil\STM32F0xx_DFP\2.1.0\Drivers\CMSIS\Device\ST\S
-TM32F0xx\Include --predefine="__UVISION_VERSION SETA 538" --predefine="_RTE_ SE
-TA 1" --predefine="STM32F031x6 SETA 1" --predefine="_RTE_ SETA 1" --list=startu
-p_stm32f031x6.lst startup_stm32f031x6.s
+\Core\Include --predefine="__UVISION_VERSION SETA 538" --predefine="_RTE_ SETA 
+1" --predefine="STM32F031x6 SETA 1" --predefine="_RTE_ SETA 1" --list=startup_s
+tm32f031x6.lst startup_stm32f031x6.s
 
 
 

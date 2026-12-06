@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "SEGGER_RTT.h"
+#include "flight.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -298,6 +299,7 @@ int main(void)
     SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_U1F4I1U2F4F4B1I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 #endif
     _CalcSinusData(); // Init sinus lookup table
+    Flight_Init();    // 初始化盘旋飞行模拟：相位归零并算出首帧输出
     /* USER CODE END 2 */
 
     /* Infinite loop */
@@ -322,6 +324,7 @@ int main(void)
             gTEMPSENSOR = gTEMPSENSOR + 30;
             gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
             SineLUT();
+            Flight_Update();  // 盘旋飞行模拟：推进相位并刷新姿态与位置
         }
 
         if (gTickFlag.Delay50ms)
