@@ -20,6 +20,7 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -28,7 +29,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "SEGGER_RTT.h"
 #include "flight.h"
 /* USER CODE END Includes */
 
@@ -82,7 +82,6 @@ typedef struct HSS_ValueTypeTest_t
 #define SINUS_SAMPLE_DATA  100 // Number of Sinus samples per 90
 #define SINUS_SCALE      12000 // SIN_MAX = sin(90) = 1 * SINUS_SCALE (PI/2*SINUS_SCALE)
 
-#define RTT_JSCOPE_TIMESTAMP_USED // 是否使用芯片端的时间戳
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -100,6 +99,7 @@ extern uint32_t __Vectors_Size;
 tVectors gVectors;
 tHSS_ValueTypeTest gHSS_ValueTypeTest;
 tTickFlag gTickFlag;
+tAcValBuffer acValBuffer;
 
 
 const char compileInfo[APP_COMPILE_INFO_CNT][COMPILE_INFO_STR_SIZE] __attribute__((used, section(".ARM.__at_0x080000B0"))) =
@@ -132,9 +132,6 @@ static int32_t _aSin[SINUS_SAMPLE_DATA];
 static uint32_t _SinAShift;
 static uint32_t _SinBShift;
 static uint32_t _SinCShift;
-#ifdef RTT_JSCOPE_TIMESTAMP_USED
-static uint32_t _Timestamp;
-#endif
 
 int32_t Sine1; // Sine wave 1
 int32_t Sine2; // Sine wave 2
@@ -204,53 +201,10 @@ int32_t _GetSinVal(uint32_t XVal)
 
 void SineLUT(void)
 {
-    //
-    // RTT 数据块结构体
-    //
-#pragma pack(push, 1) // 结构体必须保持 1 字节对齐
-    struct
-    {
-#ifdef RTT_JSCOPE_TIMESTAMP_USED
-        uint32_t Timestamp; // 如时间戳由 MCU 提供，则该时间戳必须以微秒 us 为单位
-#endif
-        uint8_t u8;
-        float gTEMPSENSOR;
-        int8_t i8;
-        uint16_t u16;
-        float gVREFINT;
-        float flt;
-        uint8_t boolean;
-
-        int32_t Sine1;
-        int32_t Sine2;
-        int32_t Sine3;
-    } acValBuffer;
-#pragma pack(pop)
-
     static uint32_t XCnt;
-
-#ifdef RTT_JSCOPE_TIMESTAMP_USED
-    _Timestamp += 1000;
-#endif
-
     Sine1 = _GetSinVal((XCnt + _SinAShift) % (4 * SINUS_SAMPLE_DATA));
     Sine2 = _GetSinVal((XCnt + _SinBShift) % (4 * SINUS_SAMPLE_DATA));
     Sine3 = _GetSinVal((XCnt + _SinCShift) % (4 * SINUS_SAMPLE_DATA));
-
-#ifdef RTT_JSCOPE_TIMESTAMP_USED
-    acValBuffer.Timestamp = _Timestamp;
-#endif
-    acValBuffer.u8 = sI8VarTest;
-    acValBuffer.gTEMPSENSOR = gTEMPSENSOR;
-    acValBuffer.i8 = sI8VarTest;
-    acValBuffer.u16 = sI16VarTest;
-    acValBuffer.gVREFINT = gVREFINT;
-    acValBuffer.flt = sFltVarTest;
-    acValBuffer.boolean = !acValBuffer.boolean;
-    acValBuffer.Sine1 = Sine1;
-    acValBuffer.Sine2 = Sine2;
-    acValBuffer.Sine3 = Sine3;
-    SEGGER_RTT_Write(JS_RTT_Channel, &acValBuffer, sizeof(acValBuffer));
     XCnt++;
 }
 /* USER CODE END 0 */
@@ -278,36 +232,71 @@ int main(void)
     /* USER CODE END 1 */
     /* MCU Configuration--------------------------------------------------------*/
     /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-    HAL_Init();
+    LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_SYSCFG);
+    LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
     /* USER CODE BEGIN Init */
     /* USER CODE END Init */
     /* Configure the system clock */
     SystemClock_Config();
     /* USER CODE BEGIN SysInit */
+    LL_SYSTICK_EnableIT();
     /* USER CODE END SysInit */
     /* Initialize all configured peripherals */
     MX_GPIO_Init();
     MX_DMA_Init();
     MX_ADC_Init();
     MX_USART1_UART_Init();
+    MX_TIM14_Init();
+    MX_TIM16_Init();
+    MX_TIM17_Init();
     /* USER CODE BEGIN 2 */
-    HAL_ADC_Start_DMA(&hadc, (uint32_t *)&gAdcSmplData, NUMBER_OF_ADC_CHN);
+
 #ifdef RTT_JSCOPE_TIMESTAMP_USED
-    _Timestamp = 0;
+    acValBuffer.Timestamp = 0;
     SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_T4U1F4I1U2F4F4B1I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 #else
     SEGGER_RTT_ConfigUpBuffer(JS_RTT_Channel, "JScope_U1F4I1U2F4F4B1I4I4I4", &JS_RTT_UpBuffer[0], sizeof(JS_RTT_UpBuffer), SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 #endif
     _CalcSinusData(); // Init sinus lookup table
     Flight_Init();    // 初始化盘旋飞行模拟：相位归零并算出首帧输出
+
+    /* TIM14: 10kHz / 100us */
+    LL_TIM_ClearFlag_UPDATE(TIM14);
+    LL_TIM_EnableIT_UPDATE(TIM14);
+    LL_TIM_EnableCounter(TIM14);
+
+    /* TIM16: 2kHz / 500us */
+    LL_TIM_ClearFlag_UPDATE(TIM16);
+    LL_TIM_SetRepetitionCounter(TIM16, 0);
+    LL_TIM_EnableIT_UPDATE(TIM16);
+    LL_TIM_EnableCounter(TIM16);
+
+    /* TIM17: 1kHz / 1000us */
+    LL_TIM_ClearFlag_UPDATE(TIM17);
+    LL_TIM_SetRepetitionCounter(TIM17, 0);
+    LL_TIM_EnableIT_UPDATE(TIM17);
+    LL_TIM_EnableCounter(TIM17);
+
+    LL_ADC_StartCalibration(ADC1);
+    while (LL_ADC_IsCalibrationOnGoing(ADC1) != 0U);
+    LL_mDelay(10);
+    LL_ADC_Enable(ADC1);
+    while (LL_ADC_IsActiveFlag_ADRDY(ADC1) == 0U);
+
+    /* 等价于 HAL_ADC_Start_DMA(&hadc, (uint32_t *)&gAdcSmplData, NUMBER_OF_ADC_CHN); */
+    LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_1, NUMBER_OF_ADC_CHN);
+    LL_DMA_SetPeriphAddress(DMA1, LL_DMA_CHANNEL_1,
+                            LL_ADC_DMA_GetRegAddr(ADC1, LL_ADC_DMA_REG_REGULAR_DATA));
+    LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_1, (uint32_t)&gAdcSmplData);
+    LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_1);
+    LL_ADC_ClearFlag_OVR(ADC1);
+    LL_ADC_REG_StartConversion(ADC1);
     /* USER CODE END 2 */
 
     /* Infinite loop */
     /* USER CODE BEGIN WHILE */
     while (1)
     {
-        //SineLUT();
-
         if (gTickFlag.Delay1ms)
         {
             gTickFlag.Delay1ms = 0;
@@ -324,7 +313,7 @@ int main(void)
             gTEMPSENSOR = gTEMPSENSOR + 30;
             gVREFINT = 1.23f * 1524 / gAdcSmplData[10];
             SineLUT();
-            Flight_Update();  // 盘旋飞行模拟：推进相位并刷新姿态与位置
+            Flight_Update(); // 盘旋飞行模拟：推进相位并刷新姿态与位置
         }
 
         if (gTickFlag.Delay50ms)
@@ -340,7 +329,7 @@ int main(void)
         if (gTickFlag.Delay500ms)
         {
             gTickFlag.Delay500ms = 0;
-            HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+            LL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
         }
 
         if (gTickFlag.Delay1s)
@@ -361,47 +350,49 @@ int main(void)
   */
 void SystemClock_Config(void)
 {
-    RCC_OscInitTypeDef RCC_OscInitStruct = {0};
-    RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
-    RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
-    /** Initializes the RCC Oscillators according to the specified parameters
-    * in the RCC_OscInitTypeDef structure.
-    */
-    RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI | RCC_OSCILLATORTYPE_HSI14;
-    RCC_OscInitStruct.HSIState = RCC_HSI_ON;
-    RCC_OscInitStruct.HSI14State = RCC_HSI14_ON;
-    RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
-    RCC_OscInitStruct.HSI14CalibrationValue = 16;
-    RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-    RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
-    RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL12;
-    RCC_OscInitStruct.PLL.PREDIV = RCC_PREDIV_DIV1;
+    LL_FLASH_SetLatency(LL_FLASH_LATENCY_1);
 
-    if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+    while (LL_FLASH_GetLatency() != LL_FLASH_LATENCY_1)
     {
-        Error_Handler();
     }
 
-    /** Initializes the CPU, AHB and APB buses clocks
-    */
-    RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
-                                  | RCC_CLOCKTYPE_PCLK1;
-    RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-    RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
-    RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+    LL_RCC_HSI_Enable();
 
-    if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
+    /* Wait till HSI is ready */
+    while (LL_RCC_HSI_IsReady() != 1)
     {
-        Error_Handler();
     }
 
-    PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USART1;
-    PeriphClkInit.Usart1ClockSelection = RCC_USART1CLKSOURCE_PCLK1;
+    LL_RCC_HSI_SetCalibTrimming(16);
+    LL_RCC_HSI14_Enable();
 
-    if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+    /* Wait till HSI14 is ready */
+    while (LL_RCC_HSI14_IsReady() != 1)
     {
-        Error_Handler();
     }
+
+    LL_RCC_HSI14_SetCalibTrimming(16);
+    LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_HSI_DIV_2, LL_RCC_PLL_MUL_12);
+    LL_RCC_PLL_Enable();
+
+    /* Wait till PLL is ready */
+    while (LL_RCC_PLL_IsReady() != 1)
+    {
+    }
+
+    LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
+    LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
+    LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
+
+    /* Wait till System clock is ready */
+    while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
+    {
+    }
+
+    LL_Init1msTick(48000000);
+    LL_SetSystemCoreClock(48000000);
+    LL_RCC_HSI14_EnableADCControl();
+    LL_RCC_SetUSARTClockSource(LL_RCC_USART1_CLKSOURCE_PCLK1);
 }
 
 /* USER CODE BEGIN 4 */

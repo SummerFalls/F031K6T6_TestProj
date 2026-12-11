@@ -41,8 +41,8 @@ __initial_sp
 ;   <o>  Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
 ; </h>
 
-; ±¾¹Ì¼þ²»×ö¶¯Ì¬·ÖÅä£º¶ÑÖÃ 0£¬Îª 4 KB RAM ÈÃ³ö 512 ×Ö½Ú
-Heap_Size      EQU     0x000
+; ï¿½ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ä£ºï¿½ï¿½ï¿½ï¿½ 0ï¿½ï¿½Îª 4 KB RAM ï¿½Ã³ï¿½ 512 ï¿½Ö½ï¿½
+Heap_Size      EQU     0x0
 
                 AREA    HEAP, NOINIT, READWRITE, ALIGN=3
 __heap_base

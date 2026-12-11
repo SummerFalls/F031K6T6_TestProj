@@ -62,16 +62,17 @@ ARM Macro Assembler    Page 1
    41 00000400         ;   <o>  Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
    42 00000400         ; </h>
    43 00000400         
-   44 00000400         ; ±¾¹Ì¼þ²»×ö¶¯Ì¬·ÖÅä£º¶ÑÖÃ 0£¬Îª 4 KB RAM ÈÃ³ö 512 ×Ö½Ú
+   44 00000400         ; ï¿½ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ä£ºï¿½ï¿½ï¿
 
 
 
 ARM Macro Assembler    Page 2 
 
 
+                       ½ï¿½ 0ï¿½ï¿½Îª 4 KB RAM ï¿½Ã³ï¿½ 512 ï¿½Ö½ï¿½
    45 00000400 00000000 
                        Heap_Size
-                               EQU              0x000
+                               EQU              0x0
    46 00000400         
    47 00000400                 AREA             HEAP, NOINIT, READWRITE, ALIGN=
 3
@@ -127,13 +128,13 @@ ARM Macro Assembler    Page 2
    86 00000058 00000000        DCD              EXTI2_3_IRQHandler 
                                                             ; EXTI Line 2 and 3
                                                             
-   87 0000005C 00000000        DCD              EXTI4_15_IRQHandler 
 
 
 
 ARM Macro Assembler    Page 3 
 
 
+   87 0000005C 00000000        DCD              EXTI4_15_IRQHandler 
                                                             ; EXTI Line 4 to 15
                                                             
    88 00000060 00000000        DCD              0           ; Reserved
@@ -192,13 +193,13 @@ WEAK]
                        modified)
   128 00000008         
   129 00000008         NMI_Handler
-                               PROC
 
 
 
 ARM Macro Assembler    Page 4 
 
 
+                               PROC
   130 00000008                 EXPORT           NMI_Handler                    
 [WEAK]
   131 00000008 E7FE            B                .
@@ -257,13 +258,13 @@ ARM Macro Assembler    Page 4
 [WEAK]
   165 00000012                 EXPORT           TIM1_BRK_UP_TRG_COM_IRQHandler 
 [WEAK]
-  166 00000012                 EXPORT           TIM1_CC_IRQHandler             
 
 
 
 ARM Macro Assembler    Page 5 
 
 
+  166 00000012                 EXPORT           TIM1_CC_IRQHandler             
 [WEAK]
   167 00000012                 EXPORT           TIM2_IRQHandler                
 [WEAK]
@@ -322,13 +323,13 @@ ARM Macro Assembler    Page 5
   217 00000014                 IMPORT           __use_two_region_memory
   218 00000014                 EXPORT           __user_initial_stackheap
   219 00000014         
-  220 00000014         __user_initial_stackheap
 
 
 
 ARM Macro Assembler    Page 6 
 
 
+  220 00000014         __user_initial_stackheap
   221 00000014         
   222 00000014 4804            LDR              R0, =  Heap_Mem
   223 00000016 4905            LDR              R1, =(Stack_Mem + Stack_Size)
@@ -348,10 +349,11 @@ ARM Macro Assembler    Page 6
               00000000 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M0 --apcs=interw
 ork --depend=f031k6t6_testproj\startup_stm32f031x6.d -of031k6t6_testproj\startu
-p_stm32f031x6.o -I.\RTE\_F031K6T6_TestProj -ID:\Arm\Packs\ARM\CMSIS\5.9.0\CMSIS
-\Core\Include --predefine="__UVISION_VERSION SETA 538" --predefine="_RTE_ SETA 
-1" --predefine="STM32F031x6 SETA 1" --predefine="_RTE_ SETA 1" --list=startup_s
-tm32f031x6.lst startup_stm32f031x6.s
+p_stm32f031x6.o -I.\RTE\_F031K6T6_TestProj -IE:\Keil_v5\Arm\Packs\ARM\CMSIS\5.9
+.0\CMSIS\Core\Include -IE:\Keil_v5\Arm\Packs\Keil\STM32F0xx_DFP\2.1.1\Drivers\C
+MSIS\Device\ST\STM32F0xx\Include --predefine="__UVISION_VERSION SETA 538" --pre
+define="_RTE_ SETA 1" --predefine="STM32F031x6 SETA 1" --predefine="_RTE_ SETA 
+1" --list=startup_stm32f031x6.lst startup_stm32f031x6.s
 
 
 

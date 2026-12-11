@@ -64,3 +64,4 @@ ExtDll.iex
 *.dep
 *.htm
 *.lnp
+MDK-ARM/JLinkLog.txt
